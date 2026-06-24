@@ -1,0 +1,610 @@
+<apex:page showHeader="false" sidebar="false" standardStylesheets="false" applyHtmlTag="true" applyBodyTag="false" docType="html-5.0" title="Realtor Partner Portal">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<style>
+  :root{
+    --brand:#2b4fd6; --brand-dark:#1c3aa8; --brand-light:#4f6ef0; --navy:#16213f;
+    --bg:#f3f3f3; --card:#ffffff; --line:#dddbda; --ink:#080707; --weak:#3e3e3c; --muted:#706e6b;
+    --green:#2e844a; --green-d:#194e31; --orange:#dd7a01;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ===================== BRAND MARK ===================== */
+  .brandmark{display:flex;align-items:center;gap:10px;}
+  .brandmark .bm-icon{width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--brand-light),var(--brand-dark));
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(43,79,214,.35);}
+  .brandmark .bm-text{display:flex;flex-direction:column;line-height:1;text-align:left;}
+  .brandmark .bm-text b{font-size:18px;font-weight:700;color:var(--navy);letter-spacing:-.2px;}
+  .brandmark .bm-text i{font-size:9.5px;font-weight:700;font-style:normal;letter-spacing:2px;color:var(--brand);margin-top:3px;}
+  .brandmark-lg{justify-content:center;margin:0 auto 22px;}
+  .brandmark-lg .bm-icon{width:48px;height:48px;border-radius:12px;}
+  .brandmark-lg .bm-text b{font-size:24px;}
+  .brandmark-lg .bm-text i{font-size:11px;letter-spacing:3px;}
+  /* ===================== LOGIN ===================== */
+  .login{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(135deg,#16213f 0%,#1c3aa8 55%,#4f6ef0 100%);
+  }
+  .login-card{
+    background:#fff;width:100%;max-width:400px;border-radius:8px;padding:36px 30px 26px;
+    box-shadow:0 16px 48px rgba(0,0,0,.30);text-align:center;animation:fade .4s ease;
+  }
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .login-card h1{font-size:18px;font-weight:700;color:var(--navy);}
+  .login-card .tag{font-size:13px;color:var(--muted);margin:4px 0 22px;}
+  .lf{text-align:left;margin-bottom:14px;}
+  .lf label{display:block;font-size:13px;font-weight:700;color:var(--weak);margin-bottom:5px;}
+  .lf input{width:100%;font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:4px;background:#fff;color:var(--ink);}
+  .lf input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(43,79,214,.6);}
+  .login-btn{width:100%;background:var(--brand);color:#fff;border:none;font-family:inherit;font-size:15px;
+    font-weight:700;padding:12px;border-radius:4px;cursor:pointer;margin-top:6px;}
+  .login-btn:hover{background:var(--brand-dark);}
+  .login-link{display:inline-block;margin-top:16px;color:var(--brand);font-size:13px;text-decoration:none;}
+  .login-link:hover{text-decoration:underline;}
+  .login-foot{margin-top:22px;padding-top:16px;border-top:1px solid #f0f0f0;font-size:11px;color:var(--muted);}
+  /* ===================== APP CHROME ===================== */
+  .app{display:none;padding-bottom:60px;}
+  .app.show{display:block;}
+  .topbar{
+    position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+  }
+  .acct-chip{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--weak);font-weight:700;}
+  .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--brand-light),var(--brand-dark));
+    color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .logout{background:none;border:none;color:var(--brand);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;margin-left:6px;}
+  .logout:hover{text-decoration:underline;}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px;}
+  /* hero */
+  .hero{margin:6px 0 4px;}
+  .welcome{font-size:22px;font-weight:700;color:var(--navy);}
+  .subwelcome{color:var(--muted);font-size:13px;margin-top:2px;font-weight:400;}
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:14px;
+    background:var(--brand);color:#fff;border:none;font-family:inherit;
+    font-size:16px;font-weight:700;padding:15px;border-radius:6px;cursor:pointer;
+    box-shadow:0 4px 12px rgba(43,79,214,.30);transition:background .15s ease,transform .08s ease;
+  }
+  .cta:hover{background:var(--brand-dark);}
+  .cta:active{transform:translateY(1px);}
+  .cta .plus{font-size:20px;line-height:1;}
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px;}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+    box-shadow:0 2px 4px rgba(0,0,0,.05);}
+  .metric .label{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .metric .value{font-size:26px;font-weight:700;color:var(--navy);margin-top:6px;line-height:1;}
+  .metric .value.green{color:var(--green);}
+  .metric .foot{font-size:12px;color:var(--muted);margin-top:6px;}
+  /* content */
+  .content{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;
+    box-shadow:0 2px 4px rgba(0,0,0,.05);}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 11px;border-bottom:1px solid #f0f0f0;}
+  .panel-head h2{font-size:16px;font-weight:700;color:var(--navy);}
+  .panel-head .count{font-size:12px;font-weight:700;color:var(--brand-dark);background:#dbe4fe;
+    padding:3px 10px;border-radius:999px;}
+  .reflist{padding:12px;display:flex;flex-direction:column;gap:10px;}
+  .ref{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;}
+  .ref:hover{border-color:var(--brand-light);box-shadow:0 3px 8px rgba(0,0,0,.06);background:#fafbff;}
+  .ref .info{flex:1;min-width:0;}
+  .ref .nm{font-weight:700;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ref .meta{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .ref .amt{font-weight:700;font-size:15px;color:var(--ink);text-align:right;white-space:nowrap;}
+  .ref .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;}
+  .ref .chev{color:#c9c7c5;font-size:24px;line-height:1;flex-shrink:0;margin-left:2px;}
+  .badge{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;
+    padding:4px 9px;border-radius:999px;white-space:nowrap;}
+  .b-newlead{background:#dbe4fe;color:#1c3aa8;}
+  .b-preapproved{background:#ede9fe;color:#6d28d9;}
+  .b-application{background:#cfe9fe;color:#05628a;}
+  .b-underwriting{background:#ffedd5;color:#c2410c;}
+  .b-cleartoclose{background:#fef9c3;color:#a16207;}
+  .b-funded{background:#d1fae5;color:#0b7a3b;}
+  .b-stalled{background:#fee2e2;color:#b91c1c;}
+  /* calculator */
+  .calc{padding:16px 18px 20px;}
+  .calc .pay{text-align:center;background:linear-gradient(135deg,var(--navy),var(--brand-dark));color:#fff;
+    border-radius:8px;padding:18px;margin-bottom:16px;}
+  .calc .pay .lbl{font-size:11px;color:#aebef5;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+  .calc .pay .amt{font-size:38px;font-weight:700;margin-top:4px;line-height:1;}
+  .calc .pay .per{font-size:13px;color:#aebef5;}
+  .calc .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;color:var(--weak);}
+  .calc .row .v{font-weight:700;color:var(--ink);}
+  input[type=range]{width:100%;height:6px;border-radius:999px;-webkit-appearance:none;appearance:none;
+    background:linear-gradient(90deg,var(--brand-light),#dddbda);outline:none;margin:14px 0 4px;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+    background:#fff;border:4px solid var(--brand);box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;
+    border:4px solid var(--brand);cursor:pointer;}
+  .calc .terms{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;}
+  /* modal (shared) */
+  .overlay{position:fixed;inset:0;background:rgba(8,7,7,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;}
+  .overlay.open{display:flex;}
+  .modal{background:#fff;width:100%;max-width:560px;border-radius:12px 12px 0 0;max-height:92vh;overflow-y:auto;
+    animation:slideUp .25s ease;}
+  @keyframes slideUp{from{transform:translateY(40px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
+  .modal-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;
+    padding:18px 20px 12px;border-bottom:1px solid var(--line);}
+  .modal-head h3{font-size:18px;font-weight:700;color:var(--navy);}
+  .modal-head p{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .x{border:none;background:#f3f3f3;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;color:var(--weak);}
+  .form{padding:16px 20px 22px;}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+  .field.full{grid-column:1 / -1;}
+  .field label{font-size:12.5px;font-weight:700;color:var(--weak);}
+  .field input,.field select{font-family:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:4px;background:#fff;color:var(--ink);width:100%;}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(43,79,214,.6);}
+  .submit{width:100%;background:var(--brand);color:#fff;border:none;font-family:inherit;
+    font-size:16px;font-weight:700;padding:14px;border-radius:6px;cursor:pointer;margin-top:4px;
+    box-shadow:0 4px 12px rgba(43,79,214,.28);}
+  .submit:hover{background:var(--brand-dark);}
+  .submit:active{transform:translateY(1px);}
+  .hint{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;}
+  /* detail */
+  .detail-body{padding:16px 20px 22px;}
+  .d-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+  .d-amt{font-size:24px;font-weight:700;color:var(--navy);}
+  .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;background:#fafaf9;border:1px solid var(--line);
+    border-radius:8px;padding:14px 16px;margin-bottom:18px;}
+  .d-cell.full{grid-column:1 / -1;}
+  .d-grid .k{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+  .d-grid .v{font-size:14px;color:var(--ink);font-weight:600;margin-top:2px;word-break:break-word;}
+  .d-h{font-size:12px;font-weight:700;color:var(--weak);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;}
+  .timeline{list-style:none;padding:0;margin:0 0 16px;}
+  .timeline li{position:relative;padding:0 0 16px 22px;border-left:2px solid #e5e5e5;margin-left:5px;}
+  .timeline li:last-child{border-left-color:transparent;padding-bottom:2px;}
+  .timeline li::before{content:'';position:absolute;left:-7px;top:2px;width:12px;height:12px;border-radius:50%;
+    background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 1px var(--brand);}
+  .tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;}
+  .tl-who{color:var(--brand-dark);}
+  .tl-text{font-size:13.5px;color:var(--ink);margin-top:3px;}
+  .add-note{display:flex;gap:8px;}
+  .add-note input{flex:1;font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;}
+  .add-note input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 3px rgba(43,79,214,.6);}
+  .add-note button{background:var(--brand);color:#fff;border:none;font-family:inherit;font-weight:700;
+    padding:0 18px;border-radius:6px;cursor:pointer;}
+  .add-note button:hover{background:var(--brand-dark);}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+    background:var(--navy);color:#fff;padding:13px 20px;border-radius:8px;font-weight:700;font-size:14px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;transition:transform .3s ease;display:flex;align-items:center;gap:9px;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .toast .dot{width:9px;height:9px;border-radius:50%;background:#4bca81;}
+  @media(min-width:760px){
+    .metrics{grid-template-columns:repeat(4,1fr);}
+    .content{grid-template-columns:1.7fr 1fr;align-items:start;}
+    .cta{width:auto;padding:14px 26px;}
+    .hero{display:flex;align-items:flex-end;justify-content:space-between;}
+    .hero .cta{margin-top:0;}
+    .overlay{align-items:center;}
+    .modal{border-radius:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN SCREEN ===================== -->
+<div class="login" id="login">
+  <div class="login-card">
+    <div class="brandmark brandmark-lg">
+      <span class="bm-icon">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 2l1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"/></svg>
+      </span>
+      <span class="bm-text"><b>Northstar</b><i>LENDING GROUP</i></span>
+    </div>
+    <h1>Realtor Partner Portal</h1>
+    <div class="tag">Sign in to submit and track your homebuyer referrals</div>
+    <div class="lf">
+      <label>Username</label>
+      <input id="lg-user" type="text" value="agent@coastalrealty.com"/>
+    </div>
+    <div class="lf">
+      <label>Password</label>
+      <input id="lg-pass" type="password" value="demo1234"/>
+    </div>
+    <button class="login-btn" onclick="RR.login()">Log In</button>
+    <a class="login-link" href="javascript:void(0)" onclick="RR.login()">Forgot Your Password?</a>
+    <div class="login-foot">Secured by Salesforce &#183; Northstar Lending Group &#169; 2026</div>
+  </div>
+</div>
+
+<!-- ===================== PORTAL APP ===================== -->
+<div class="app" id="app">
+
+  <div class="topbar">
+    <div class="brandmark">
+      <span class="bm-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 2l1.8 7.2L21 11l-7.2 1.8L12 20l-1.8-7.2L3 11l7.2-1.8z"/></svg>
+      </span>
+      <span class="bm-text"><b>Northstar</b><i>LENDING</i></span>
+    </div>
+    <div class="acct-chip">
+      <span class="avatar">CR</span>
+      <span>Coastal Realty Group</span>
+      <button class="logout" onclick="RR.logout()">Log Out</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <div class="hero">
+      <div>
+        <div class="welcome">Welcome back, Coastal Realty Group</div>
+        <div class="subwelcome">Preferred Referral Partner &#183; Member since 2022</div>
+      </div>
+      <button class="cta" onclick="RR.openModal()"><span class="plus">+</span> Submit New Buyer Lead</button>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="label">Active Leads</div>
+        <div class="value" id="m-active">8</div>
+        <div class="foot">Buyers currently in financing</div>
+      </div>
+      <div class="metric">
+        <div class="label">Funded This Month</div>
+        <div class="value green">$1.42M</div>
+        <div class="foot">3 loans closed</div>
+      </div>
+      <div class="metric">
+        <div class="label">Avg Pre-Approval Time</div>
+        <div class="value">22 hrs</div>
+        <div class="foot">From submit to pre-approval</div>
+      </div>
+      <div class="metric">
+        <div class="label">Pull-Through Rate</div>
+        <div class="value">34%</div>
+        <div class="foot">Your lead-to-funded rate</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Active Buyer Pipeline</h2>
+          <span class="count" id="p-count">8 active</span>
+        </div>
+        <div class="reflist" id="reflist"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Affordability Estimator</h2></div>
+        <div class="calc">
+          <div class="pay">
+            <div class="lbl">Est. Monthly Payment</div>
+            <div class="amt" id="calc-pay">$2,528</div>
+            <div class="per">principal &amp; interest</div>
+          </div>
+          <div class="row"><span>Purchase Price</span><span class="v" id="calc-price">$500,000</span></div>
+          <input type="range" id="calc-slider" min="150000" max="1500000" step="10000" value="500000" oninput="RR.calc()"/>
+          <div class="row" style="margin-top:8px;"><span>Down Payment (20%)</span><span class="v" id="calc-down">$100,000</span></div>
+          <div class="row"><span>Rate</span><span class="v">6.5% APR</span></div>
+          <div class="row"><span>Term</span><span class="v">30 years (360 mo)</span></div>
+          <div class="terms">Show buyers a realistic monthly payment on the spot &#8212; close more listings with confident, pre-approved offers.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== INTAKE MODAL ===================== -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3>New Buyer Lead</h3>
+        <p>Open-house intake &#183; triggers an instant soft-credit pre-check</p>
+      </div>
+      <button class="x" onclick="RR.closeModal()">&#215;</button>
+    </div>
+    <div class="form">
+      <div class="field full">
+        <label>Buyer Full Name</label>
+        <input id="f-name" type="text" placeholder="Jane Homebuyer"/>
+      </div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Email</label>
+          <input id="f-email" type="email" placeholder="jane@email.com"/>
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input id="f-phone" type="tel" placeholder="(555) 123-4567"/>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Loan Purpose</label>
+          <select id="f-purpose">
+            <option value="Purchase">Purchase</option>
+            <option value="Refinance">Refinance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Property Type</label>
+          <select id="f-property">
+            <option value="Single Family">Single Family</option>
+            <option value="Condo">Condo</option>
+            <option value="Townhome">Townhome</option>
+            <option value="Multi-Family">Multi-Family</option>
+          </select>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="field">
+          <label>Purchase Price</label>
+          <input id="f-price" type="text" inputmode="numeric" placeholder="$500,000"/>
+        </div>
+        <div class="field">
+          <label>Target Close Date</label>
+          <input id="f-close" type="date"/>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Self-Reported Credit Score</label>
+        <select id="f-credit">
+          <option value="Excellent (720+)">Excellent (720+)</option>
+          <option value="Good (660-719)">Good (660 - 719)</option>
+          <option value="Fair (620-659)">Fair (620 - 659)</option>
+          <option value="Poor (below 620)">Poor (below 620)</option>
+        </select>
+      </div>
+      <button class="submit" onclick="RR.submit()">Submit Lead</button>
+      <div class="hint">Instantly routed to a Loan Officer &#183; buyer gets an automated welcome text</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div class="overlay" id="detail-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h3 id="d-name">Buyer Lead</h3>
+        <p id="d-sub"></p>
+      </div>
+      <button class="x" onclick="RR.closeDetail()">&#215;</button>
+    </div>
+    <div class="detail-body">
+      <div class="d-top">
+        <span class="badge" id="d-badge">New Lead</span>
+        <span class="d-amt" id="d-amt">$0</span>
+      </div>
+      <div class="d-grid">
+        <div class="d-cell"><div class="k">Loan Purpose</div><div class="v" id="d-purpose">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Property Type</div><div class="v" id="d-property">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Days Active</div><div class="v" id="d-days">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Credit Range</div><div class="v" id="d-credit">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Email</div><div class="v" id="d-email">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Phone</div><div class="v" id="d-phone">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Loan Officer</div><div class="v" id="d-lo">&#8212;</div></div>
+        <div class="d-cell"><div class="k">Target Close</div><div class="v" id="d-close">&#8212;</div></div>
+        <div class="d-cell full"><div class="k">Submitted</div><div class="v" id="d-date">&#8212;</div></div>
+      </div>
+      <div class="d-h">Notes &amp; Activity</div>
+      <ul class="timeline" id="d-notes"></ul>
+      <div class="add-note">
+        <input id="d-newnote" type="text" placeholder="Add a note for the Loan Officer..."/>
+        <button onclick="RR.addNote()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toast-msg">Lead submitted!</span></div>
+
+<script>
+/* <![CDATA[ */
+var RR = (function(){
+  var STATUS = {
+    newlead:      {label:'New Lead',       cls:'b-newlead'},
+    preapproved:  {label:'Pre-Approved',   cls:'b-preapproved'},
+    application:  {label:'Application',     cls:'b-application'},
+    underwriting: {label:'In Underwriting', cls:'b-underwriting'},
+    cleartoclose: {label:'Clear to Close',  cls:'b-cleartoclose'},
+    funded:       {label:'Funded',          cls:'b-funded'},
+    stalled:      {label:'Stalled',         cls:'b-stalled'}
+  };
+  var FLOW = ['newlead','preapproved','application','underwriting','cleartoclose','funded'];
+  var MILESTONE = {
+    newlead:      'Lead received from Coastal Realty Group and auto-assigned to a Loan Officer via Omni-Channel.',
+    preapproved:  'Soft credit check passed &#8212; buyer pre-approved. Automated pre-approval letter texted to the buyer.',
+    application:  '1003 loan application completed and income documents collected.',
+    underwriting: 'File submitted to underwriting &#8212; conditions being cleared.',
+    cleartoclose: 'Clear to close issued. Closing disclosure sent and signing scheduled.',
+    funded:       'Loan funded and recorded. Keys to the new homeowner!'
+  };
+
+  var pipeline = [
+    {name:'Johnson Family',  purpose:'Purchase',  property:'Single Family', amount:480000,  days:2,  status:'newlead',      email:'mjohnson@email.com', phone:'(555) 214-9087', credit:'Good (660-719)',   lo:'M. Reyes',  close:'Aug 15, 2026', date:'Jun 17, 2026, 4:12 PM', note:'First-time buyers, very motivated. Pre-approval needed before weekend showings.', extra:[]},
+    {name:'Patel Household', purpose:'Purchase',  property:'Townhome',      amount:392000,  days:1,  status:'newlead',      email:'rpatel@email.com',   phone:'(555) 776-3321', credit:'Excellent (720+)', lo:'J. Patel',  close:'Sep 01, 2026', date:'Jun 18, 2026, 9:48 AM', note:'Relocating for work. Prefers email during business hours.', extra:[]},
+    {name:'Maria Delgado',   purpose:'Purchase',  property:'Condo',         amount:315000,  days:5,  status:'preapproved',  email:'mdelgado@email.com', phone:'(555) 902-1144', credit:'Good (660-719)',   lo:'M. Reyes',  close:'Aug 28, 2026', date:'Jun 13, 2026, 1:30 PM', note:'Pre-approved up to $360K. Sent rate and program options.', extra:[]},
+    {name:'S. Kim',          purpose:'Purchase',  property:'Single Family', amount:725000,  days:6,  status:'application',  email:'skim@email.com',     phone:'(555) 668-7720', credit:'Excellent (720+)', lo:'S. Okafor', close:'Aug 05, 2026', date:'Jun 12, 2026, 10:05 AM',note:'Strong profile. Jumbo-eligible. Gathering bank statements.', extra:[]},
+    {name:'The Becketts',    purpose:'Purchase',  property:'Single Family', amount:540000,  days:8,  status:'underwriting', email:'becketts@email.com', phone:'(555) 333-0192', credit:'Fair (620-659)',   lo:'D. Chen',   close:'Jul 22, 2026', date:'Jun 10, 2026, 3:22 PM', note:'In underwriting &#8212; waiting on updated pay stubs.', extra:[]},
+    {name:'R. Chen',         purpose:'Refinance', property:'Single Family', amount:610000,  days:11, status:'cleartoclose', email:'rchen@email.com',    phone:'(555) 410-5538', credit:'Good (660-719)',   lo:'M. Reyes',  close:'Jul 03, 2026', date:'Jun 07, 2026, 11:15 AM',note:'Clear to close. Signing scheduled for next week.', extra:[]},
+    {name:'Gomez Residence', purpose:'Purchase',  property:'Multi-Family',  amount:835000,  days:3,  status:'funded',       email:'agomez@email.com',   phone:'(555) 829-6610', credit:'Excellent (720+)', lo:'J. Patel',  close:'Jun 15, 2026', date:'Jun 02, 2026, 8:40 AM', note:'Funded and closed. Excellent repeat-referral candidate.', extra:[]},
+    {name:'T. Walsh',        purpose:'Purchase',  property:'Condo',         amount:265000,  days:14, status:'stalled',      email:'twalsh@email.com',   phone:'(555) 247-8830', credit:'Poor (below 620)', lo:'L. Brooks', close:'TBD',          date:'Jun 04, 2026, 2:05 PM', note:'No response after multiple attempts. Credit needs work first.', extra:[]}
+  ];
+
+  var current = -1;
+
+  function money(n){ return '$' + Number(n).toLocaleString('en-US'); }
+
+  function render(){
+    var html = '';
+    for(var i=0;i<pipeline.length;i++){
+      var r = pipeline[i];
+      var s = STATUS[r.status] || STATUS.newlead;
+      html += '<div class="ref" onclick="RR.openDetail('+i+')">'
+        + '<div class="info"><div class="nm">'+r.name+'</div>'
+        + '<div class="meta">'+r.purpose+' &#183; '+r.property+' &#183; '+r.days+(r.days===1?' day':' days')+' active</div></div>'
+        + '<div class="right"><div class="amt">'+money(r.amount)+'</div>'
+        + '<span class="badge '+s.cls+'">'+s.label+'</span></div>'
+        + '<span class="chev">&#8250;</span></div>';
+    }
+    document.getElementById('reflist').innerHTML = html;
+    var active = pipeline.filter(function(r){return r.status!=='funded';}).length;
+    document.getElementById('m-active').textContent = active;
+    document.getElementById('p-count').textContent = pipeline.length + ' active';
+  }
+
+  function buildNotes(r){
+    var notes = [];
+    if(r.status === 'stalled'){
+      notes.push({who:'System', tag:'Day 1', text:MILESTONE.newlead});
+      notes.push({who:r.lo+' (LO)', tag:'Day 1', text:'Left voicemail and sent an intro text to the buyer.'});
+      notes.push({who:r.lo+' (LO)', tag:'Day 5', text:'No response after 3 outreach attempts &#8212; flagged as stalled.'});
+    } else {
+      var idx = FLOW.indexOf(r.status);
+      for(var k=0;k<=idx;k++){
+        var st = FLOW[k];
+        notes.push({who: k===0?'System':(r.lo+' (LO)'), tag:'Day '+(k+1), text:MILESTONE[st]});
+      }
+    }
+    if(r.note){ notes.push({who:r.lo+' (LO)', tag:'Latest', text:r.note}); }
+    for(var e=0;e<r.extra.length;e++){ notes.push(r.extra[e]); }
+    return notes;
+  }
+
+  function renderNotes(r){
+    var notes = buildNotes(r);
+    var html = '';
+    for(var i=0;i<notes.length;i++){
+      var n = notes[i];
+      html += '<li><div class="tl-meta"><span class="tl-who">'+n.who+'</span> &#183; '+n.tag+'</div>'
+        + '<div class="tl-text">'+n.text+'</div></li>';
+    }
+    document.getElementById('d-notes').innerHTML = html;
+  }
+
+  function openDetail(i){
+    current = i;
+    var r = pipeline[i];
+    var s = STATUS[r.status] || STATUS.newlead;
+    document.getElementById('d-name').textContent = r.name;
+    document.getElementById('d-sub').innerHTML = r.purpose + ' &#183; Referred by Coastal Realty Group';
+    var badge = document.getElementById('d-badge');
+    badge.className = 'badge ' + s.cls;
+    badge.textContent = s.label;
+    document.getElementById('d-amt').textContent = money(r.amount);
+    document.getElementById('d-purpose').textContent = r.purpose;
+    document.getElementById('d-property').textContent = r.property;
+    document.getElementById('d-days').textContent = r.days + (r.days===1?' day':' days');
+    document.getElementById('d-email').textContent = r.email;
+    document.getElementById('d-phone').textContent = r.phone;
+    document.getElementById('d-credit').textContent = r.credit;
+    document.getElementById('d-lo').textContent = r.lo;
+    document.getElementById('d-close').textContent = r.close;
+    document.getElementById('d-date').textContent = r.date;
+    document.getElementById('d-newnote').value = '';
+    renderNotes(r);
+    document.getElementById('detail-overlay').classList.add('open');
+  }
+  function closeDetail(){ document.getElementById('detail-overlay').classList.remove('open'); }
+
+  function addNote(){
+    if(current < 0) return;
+    var inp = document.getElementById('d-newnote');
+    var txt = inp.value.trim();
+    if(!txt) return;
+    pipeline[current].extra.push({who:'You (Coastal Realty Group)', tag:'Just now', text:txt});
+    inp.value = '';
+    renderNotes(pipeline[current]);
+    toast('Note added to ' + pipeline[current].name.split(' ')[0] + "'s lead");
+  }
+
+  function login(){
+    document.getElementById('login').style.display='none';
+    document.getElementById('app').classList.add('show');
+    window.scrollTo(0,0);
+  }
+  function logout(){
+    document.getElementById('app').classList.remove('show');
+    document.getElementById('login').style.display='flex';
+  }
+
+  function openModal(){ document.getElementById('overlay').classList.add('open'); }
+  function closeModal(){ document.getElementById('overlay').classList.remove('open'); }
+
+  function parseNum(v){ return parseInt((v||'').replace(/[^0-9]/g,''),10) || 0; }
+
+  function submit(){
+    var name = document.getElementById('f-name').value.trim();
+    var price = parseNum(document.getElementById('f-price').value);
+    var purpose = document.getElementById('f-purpose').value;
+    var property = document.getElementById('f-property').value;
+    var email = document.getElementById('f-email').value.trim() || '\u2014';
+    var phone = document.getElementById('f-phone').value.trim() || '\u2014';
+    var credit = document.getElementById('f-credit').value;
+    var close = document.getElementById('f-close').value || 'TBD';
+    if(!name){ alert('Please enter the buyer name.'); return; }
+    if(!price){ price = 400000; }
+    var loanAmt = Math.round(price * 0.8);
+    pipeline.unshift({name:name, purpose:purpose, property:property, amount:loanAmt, days:0, status:'newlead',
+      email:email, phone:phone, credit:credit, lo:'Auto-assigning...', close:close, date:'Just now',
+      note:'New lead &#8212; awaiting first touch from a Loan Officer.', extra:[]});
+    render();
+    closeModal();
+    document.getElementById('f-name').value='';
+    document.getElementById('f-email').value='';
+    document.getElementById('f-phone').value='';
+    document.getElementById('f-price').value='';
+    document.getElementById('f-close').value='';
+    toast(name.split(' ')[0] + "'s lead submitted \u2192 routing to a Loan Officer");
+  }
+
+  function toast(msg){
+    document.getElementById('toast-msg').innerHTML = msg;
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  function calc(){
+    var price = parseInt(document.getElementById('calc-slider').value,10);
+    var down = price * 0.20;
+    var loan = price - down;
+    var r = 0.065/12, n = 360;
+    var m = loan * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+    document.getElementById('calc-price').textContent = money(price);
+    document.getElementById('calc-down').textContent = money(Math.round(down));
+    document.getElementById('calc-pay').textContent = money(Math.round(m));
+  }
+
+  document.getElementById('overlay').addEventListener('click', function(e){
+    if(e.target === this){ closeModal(); }
+  });
+  document.getElementById('detail-overlay').addEventListener('click', function(e){
+    if(e.target === this){ closeDetail(); }
+  });
+  document.getElementById('lg-pass').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ login(); }
+  });
+  document.getElementById('d-newnote').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ addNote(); }
+  });
+
+  render();
+  calc();
+
+  return {login:login, logout:logout, openModal:openModal, closeModal:closeModal, submit:submit, calc:calc,
+    openDetail:openDetail, closeDetail:closeDetail, addNote:addNote};
+})();
+/* ]]> */
+</script>
+</body>
+</apex:page>
